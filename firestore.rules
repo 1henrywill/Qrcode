@@ -1,0 +1,55 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: qrcodes
+    // Document ID: auto-generated
+    // Fields:
+    //   - uid: string (required) - Owner's UID
+    //   - content: string (required) - QR content
+    //   - fgColor: string (required) - Foreground color hex
+    //   - bgColor: string (required) - Background color hex
+    //   - dotStyle: string (required) - Style (square, rounded, dots)
+    //   - createdAt: timestamp (required) - Creation time
+    //   - name: string (optional) - Label
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isValidQRCode(data) {
+      return data.uid is string &&
+             data.content is string && data.content.size() > 0 && data.content.size() < 2048 &&
+             data.fgColor is string && data.fgColor.matches("^#[0-9a-fA-F]{6}$") &&
+             data.bgColor is string && data.bgColor.matches("^#[0-9a-fA-F]{6}$") &&
+             data.dotStyle in ['square', 'rounded', 'dots'] &&
+             data.createdAt is timestamp &&
+             (!('name' in data) || (data.name is string && data.name.size() < 100)) &&
+             (!('logoUrl' in data) || (data.logoUrl is string && data.logoUrl.size() < 1000));
+    }
+
+    match /qrcodes/{qrId} {
+      allow read: if isOwner(resource.data.uid);
+      allow create: if isOwner(request.resource.data.uid) && isValidQRCode(request.resource.data);
+      allow update: if isOwner(resource.data.uid) && isOwner(request.resource.data.uid) && isValidQRCode(request.resource.data);
+      allow delete: if isOwner(resource.data.uid);
+    }
+
+    match /users/{userId} {
+      allow read, write: if isOwner(userId);
+    }
+  }
+}

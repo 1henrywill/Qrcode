@@ -1,0 +1,42 @@
+{
+  "entities": {
+    "QRCode": {
+      "title": "QRCode",
+      "description": "Configuração de um QR Code gerado pelo usuário.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "ID do usuário proprietário." },
+        "content": { "type": "string", "description": "Conteúdo codificado no QR Code." },
+        "fgColor": { "type": "string", "description": "Cor de frente em hexadecimal." },
+        "bgColor": { "type": "string", "description": "Cor de fundo em hexadecimal." },
+        "dotStyle": { "type": "string", "enum": ["square", "rounded", "dots"] },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Data de criação." },
+        "name": { "type": "string", "description": "Nome amigável do QR Code." },
+        "logoUrl": { "type": "string", "description": "URL do logotipo centralizado." }
+      },
+      "required": ["uid", "content", "fgColor", "bgColor", "dotStyle", "createdAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Perfil do usuário.",
+      "type": "object",
+      "properties": {
+        "displayName": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "photoURL": { "type": "string" },
+        "lastLogin": { "type": "string", "format": "date-time" }
+      },
+      "required": ["displayName", "email"]
+    }
+  },
+  "firestore": {
+    "/qrcodes/{qrId}": {
+      "schema": "QRCode",
+      "description": "Coleção de QR Codes salvos."
+    },
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "Dados privados do perfil do usuário."
+    }
+  }
+}
